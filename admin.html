@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+
+  
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 220px;
+      background: #111;
+      color: white;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 20px;
+    }
+
+    .sidebar button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: none;
+      background: #333;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    /* CARD */
+    .card {
+      border: 1px solid #ccc;
+      padding: 15px;
+      margin-bottom: 10px;
+    }
+
+    input {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+    }
+
+    button.action {
+      background: #D2A1B2;
+      border: none;
+      padding: 8px 12px;
+      margin-top: 5px;
+      cursor: pointer;
+      color: white;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>Admin</h2>
+
+  <button onclick="loadHome()">Home</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main" id="content">
+  <h2>Welcome Admin</h2>
+</div>
+
+<h2>BEST SECTION</h2>
+
+<input type="text" id="bestName" placeholder="Product Name">
+<input type="text" id="bestPrice" placeholder="Price">
+<input type="text" id="bestImage" placeholder="Image URL">
+
+<button onclick="addBest()">Add Product</button>
+
+<div id="bestList"></div>
+<!-- SCRIPT -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script>
+  // 🔥 YOUR FIREBASE CONFIG HERE
+ const firebaseConfig = {
+  apiKey: "AIzaSyCaiCrjCPkvdBD0RJcuOlM3iFHT2FOfj2o",
+  authDomain: "scribbles-8b378.firebaseapp.com",
+  projectId: "scribbles-8b378",
+  storageBucket: "scribbles-8b378.firebasestorage.app",
+  messagingSenderId: "449984915831",
+  appId: "1:449984915831:web:2182fcb660b1371bdc9972",
+  measurementId: "G-XC3DPMKL6S"
+};
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
+<script>
+  // LOAD HOME PANEL
+  function loadHome() {
+
+  document.getElementById("content").innerHTML = `
+    <h2>Hero Images</h2>
+
+    <input id="heroImage" placeholder="Paste Image URL">
+
+    <button class="action" onclick="addHero()">Add Image</button>
+
+    <div id="heroList"></div>
+  `;
+
+  loadHero();
+}
+
+  // ADD HERO
+ function addHero() {
+
+  let image = document.getElementById("heroImage").value;
+
+  if (!image) {
+    alert("Enter image URL");
+    return;
+  }
+
+  db.collection("hero").add({
+    image: image
+  });
+
+  document.getElementById("heroImage").value = "";
+
+  loadHero();
+}
+  // LOAD HERO
+  function loadHero() {
+
+  let container = document.getElementById("heroList");
+  container.innerHTML = "";
+
+  db.collection("hero").get().then(snapshot => {
+
+    snapshot.forEach(doc => {
+
+      let data = doc.data();
+
+      container.innerHTML += `
+        <div class="card">
+          <img src="${data.image}" width="150"><br>
+
+          <button onclick="deleteHero('${doc.id}')">Delete</button>
+        </div>
+      `;
+
+    });
+
+  });
+
+}
+
+  // DELETE HERO
+  function deleteHero(id) {
+    db.collection("hero").doc(id).delete();
+    loadHero();
+  }
+
+</script>
+<script>
+function addBest() {
+  const name = document.getElementById("bestName").value;
+  const price = document.getElementById("bestPrice").value;
+  const image = document.getElementById("bestImage").value;
+
+  if (!name || !price || !image) {
+    alert("Fill all fields");
+    return;
+  }
+
+  db.collection("best").add({
+    name: name,
+    price: price,
+    image: image
+  });
+
+  alert("Product Added ✅");
+}
+db.collection("best").onSnapshot(snapshot => {
+  let html = "";
+
+  snapshot.forEach(doc => {
+    let data = doc.data();
+
+    html += `
+      <div style="margin:20px; border:1px solid #ccc; padding:10px;">
+        <img src="${data.image}" width="100"><br>
+        <b>${data.name}</b><br>
+        ₹${data.price}<br>
+
+        <button onclick="deleteBest('${doc.id}')">Delete</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("bestList").innerHTML = html;
+});
+
+function deleteBest(id) {
+  db.collection("best").doc(id).delete();
+}
+</script>
+</body>
+</html>
